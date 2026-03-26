@@ -6,7 +6,6 @@ const OVERPASS_URLS = [
 
 const btnPanel = document.getElementById("btnPanel");
 const panelEl = document.getElementById("panel");
-const btnClosePanel = document.getElementById("btnClosePanel");
 const loadingEl = document.getElementById("loading");
 
 function setLoading(on) {
@@ -14,12 +13,6 @@ function setLoading(on) {
   loadingEl.classList.toggle("loading--on", Boolean(on));
 }
 
-const chkBuildings = document.getElementById("chkBuildings");
-const chkRoads = document.getElementById("chkRoads");
-const chkPaths = document.getElementById("chkPaths");
-const chkGreen = document.getElementById("chkGreen");
-const rngRoadWidth = document.getElementById("rngRoadWidth");
-const rngOpacity = document.getElementById("rngOpacity");
 const btnResetLayout = document.getElementById("btnResetLayout");
 const btnRandomize = document.getElementById("btnRandomize");
 const rngRandomize = document.getElementById("rngRandomize");
@@ -35,11 +28,6 @@ const captureLabel = document.getElementById("captureLabel");
 const brushViz = document.getElementById("brushViz");
 const brushInner = brushViz?.querySelector?.(".brushViz__inner") ?? null;
 const brushOuter = brushViz?.querySelector?.(".brushViz__outer") ?? null;
-const palNoir = document.getElementById("palNoir");
-const palMidnight = document.getElementById("palMidnight");
-const palCoral = document.getElementById("palCoral");
-const palSage = document.getElementById("palSage");
-const palHeatwave = document.getElementById("palHeatwave");
 
 async function overpassQuery(query) {
   const body = "data=" + encodeURIComponent(query);
@@ -135,10 +123,7 @@ const vectorRenderer = L.canvas({ padding: 0.5 });
 
 // We'll keep a dedicated layer group for the city boundary.
 // Data layers (separated like the reference site)
-const layerBuildings = L.layerGroup().addTo(map);
 const layerRoads = L.layerGroup().addTo(map);
-const layerPaths = L.layerGroup().addTo(map);
-const layerGreen = L.layerGroup().addTo(map);
 const layerProxies = L.layerGroup().addTo(map);
 
 const originalGeometry = new Map();
@@ -154,7 +139,7 @@ const featureItems = []; // { layer, centroid: L.LatLng, type: string }
 const proxyItems = []; // { layer, centroid: L.LatLng, type: string }
 
 const MAX_PICK_PER_BRUSH = 320; // cap how many layers a brush can affect
-const MAX_PROXY_PER_TYPE = { buildings: 12000, roads: 9000, paths: 7000, green: 5000 };
+const MAX_PROXY_PER_TYPE = { roads: 9000 };
 let useProxyMode = false;
 
 let hoverLayer = null;
@@ -242,10 +227,7 @@ function addToIndex(layer, type) {
 
 function addProxyForFeature(type, latlng) {
   const style = {
-    buildings: { radius: 3, color: "#111", fillColor: "#fff", fillOpacity: 0.9, weight: 2 },
     roads: { radius: 2.5, color: "#111", fillColor: "#111", fillOpacity: 0.75, weight: 1 },
-    paths: { radius: 2.5, color: "#111", fillColor: "#fff", fillOpacity: 0.75, weight: 2, dashArray: "2 3" },
-    green: { radius: 3, color: "#111", fillColor: "#fff", fillOpacity: 0.65, weight: 2 },
     other: { radius: 2.5, color: "#111", fillColor: "#fff", fillOpacity: 0.7, weight: 2 },
   }[type] ?? { radius: 2.5, color: "#111", fillColor: "#fff", fillOpacity: 0.7, weight: 2 };
 
@@ -259,7 +241,7 @@ function rebuildProxies() {
   layerProxies.clearLayers();
   proxyItems.length = 0;
 
-  const counts = { buildings: 0, roads: 0, paths: 0, green: 0, other: 0 };
+  const counts = { roads: 0, other: 0 };
 
   const addFromGroup = (group, type) => {
     group.eachLayer((l) => {
@@ -271,9 +253,6 @@ function rebuildProxies() {
   };
 
   addFromGroup(layerRoads, "roads");
-  addFromGroup(layerPaths, "paths");
-  addFromGroup(layerGreen, "green");
-  addFromGroup(layerBuildings, "buildings");
 }
 
 function updateIndexItemCentroid(layer, newCentroid) {
@@ -657,42 +636,6 @@ function resetLayout() {
 
 // Exact theme colors taken from TerraInk's open-source themes.json
 const THEMES = {
-  noir: {
-    ui: { bg: "#000000", text: "#FFFFFF" },
-    map: {
-      land: "#000000",
-      parks: "#171717",
-      buildings: "#6F6F6F",
-      roads: { major: "#E8E8E8", path: "#454545", outline: "#575757", minor_high: "#A0A0A0", minor_mid: "#333333", minor_low: "#242424" },
-    },
-  },
-  midnight_blue: {
-    ui: { bg: "#0A1628", text: "#D6B352" },
-    map: {
-      land: "#0A1628",
-      parks: "#0F2235",
-      buildings: "#6E5A45",
-      roads: { major: "#C99C37", path: "#414033", outline: "#4f4b36", minor_high: "#8A6820", minor_mid: "#333530", minor_low: "#272c2e" },
-    },
-  },
-  coral: {
-    ui: { bg: "#F3E1DA", text: "#6E2F28" },
-    map: {
-      land: "#F3E1DA",
-      parks: "#EACFC6",
-      buildings: "#E39B89",
-      roads: { major: "#B9473A", path: "#E8C4B8", outline: "#EDD2C8", minor_high: "#C86050", minor_mid: "#E09888", minor_low: "#DDAA9A" },
-    },
-  },
-  sage: {
-    ui: { bg: "#DDE8DD", text: "#2D4739" },
-    map: {
-      land: "#DDE8DD",
-      parks: "#D3DFD7",
-      buildings: "#8BAD9B",
-      roads: { major: "#3F624F", path: "#BECCBF", outline: "#C8D8CC", minor_high: "#587A68", minor_mid: "#92B4A2", minor_low: "#AABFB4" },
-    },
-  },
   heatwave: {
     ui: { bg: "#1C0E09", text: "#FFD78A" },
     map: {
@@ -704,7 +647,7 @@ const THEMES = {
   },
 };
 
-let currentThemeId = "midnight_blue";
+let currentThemeId = "heatwave";
 
 function hexToRgba(hex, alpha) {
   const h = String(hex).replace("#", "").trim();
@@ -842,7 +785,7 @@ function colorFromScale(stops, t) {
 
 function applyTheme(themeId) {
   currentThemeId = themeId;
-  const theme = THEMES[currentThemeId] ?? THEMES.midnight_blue;
+  const theme = THEMES[currentThemeId] ?? THEMES.heatwave;
 
   // Backgrounds (page + map)
   document.documentElement.style.setProperty("--bg", theme.ui.bg);
@@ -904,7 +847,7 @@ function featureMetric(layerKey, tags, layer) {
 }
 
 function getFeatureColor(layerKey, tags, leafletLayer) {
-  const theme = THEMES[currentThemeId] ?? THEMES.midnight_blue;
+  const theme = THEMES[currentThemeId] ?? THEMES.heatwave;
   const t = featureMetric(layerKey, tags, leafletLayer);
 
   if (layerKey === "roads") {
@@ -912,27 +855,8 @@ function getFeatureColor(layerKey, tags, leafletLayer) {
     const stops = [s.minor_low, s.minor_mid, s.minor_high, s.major];
     return colorFromScale(stops, t);
   }
-  if (layerKey === "paths") {
-    const s = theme.map.roads;
-    const stops = [s.outline, s.path, s.minor_low];
-    return colorFromScale(stops, t);
-  }
-  if (layerKey === "green") {
-    const stops = [theme.map.land, theme.map.parks, theme.map.roads.path];
-    return colorFromScale(stops, t);
-  }
-  // buildings
-  // Use a higher-contrast stop so buildings always read clearly across themes
-  // (closer to the theme's strongest road accent).
-  const stops = [theme.map.land, theme.map.buildings, theme.map.roads.major];
-  // Slight bias towards the stronger end of the scale.
-  const base = colorFromScale(stops, Math.min(1, t * 0.9 + 0.1));
-  // Adaptive contrast vs. the theme land color:
-  // - If land is light, buildings go darker.
-  // - If land is dark, buildings go lighter.
-  // This keeps buildings readable across all palettes.
-  const contrasted = ensureContrast(base, theme.map.land, 2.8);
-  return contrasted;
+  // No other layers (paths/buildings/green) are used in this UI.
+  return theme.map.roads.major;
 }
 
 function setLayerVisible(layer, visible) {
@@ -944,80 +868,23 @@ function setLayerVisible(layer, visible) {
 }
 
 function applyStyles() {
-  const roadW = Number(rngRoadWidth?.value ?? 3);
-  const opacity = Number(rngOpacity?.value ?? 0.5);
-
   layerRoads.eachLayer((l) =>
     l.setStyle?.({
       color: getFeatureColor("roads", l.__tags, l),
-      weight: roadW,
-      opacity: Math.min(1, opacity + 0.25),
-    }),
-  );
-  layerPaths.eachLayer((l) =>
-    l.setStyle?.({
-      color: getFeatureColor("paths", l.__tags, l),
-      opacity: Math.min(1, opacity + 0.15),
-    }),
-  );
-  layerBuildings.eachLayer((l) =>
-    l.setStyle?.({
-      color: colorToRgba(getFeatureColor("buildings", l.__tags, l), 0.75),
-      fillColor: colorToRgba(getFeatureColor("buildings", l.__tags, l), 1),
-      fillOpacity: Math.min(0.95, opacity * 1.15),
-      opacity: Math.min(1, opacity + 0.2),
-    }),
-  );
-  layerGreen.eachLayer((l) =>
-    l.setStyle?.({
-      color: colorToRgba(getFeatureColor("green", l.__tags, l), 0.75),
-      fillColor: colorToRgba(getFeatureColor("green", l.__tags, l), 1),
-      fillOpacity: Math.max(0.05, opacity * 0.8),
-      opacity: Math.min(1, opacity + 0.15),
+      weight: 3,
+      opacity: 1,
     }),
   );
 }
 
 function styleNewLayer(layer, type) {
-  const roadW = Number(rngRoadWidth?.value ?? 3);
-  const opacity = Number(rngOpacity?.value ?? 0.5);
-
   if (!layer?.setStyle) return;
 
   if (type === "roads") {
     layer.setStyle({
       color: getFeatureColor("roads", layer.__tags, layer),
-      weight: roadW,
-      opacity: Math.min(1, opacity + 0.25),
-    });
-    return;
-  }
-  if (type === "paths") {
-    layer.setStyle({
-      color: getFeatureColor("paths", layer.__tags, layer),
-      weight: 2,
-      opacity: Math.min(1, opacity + 0.15),
-      dashArray: "4 6",
-    });
-    return;
-  }
-  if (type === "green") {
-    layer.setStyle({
-      color: colorToRgba(getFeatureColor("green", layer.__tags, layer), 0.75),
-      fillColor: colorToRgba(getFeatureColor("green", layer.__tags, layer), 1),
-      fillOpacity: Math.max(0.05, opacity * 0.8),
-      opacity: Math.min(1, opacity + 0.15),
-      weight: 1,
-    });
-    return;
-  }
-  if (type === "buildings") {
-    layer.setStyle({
-      color: colorToRgba(getFeatureColor("buildings", layer.__tags, layer), 0.75),
-      fillColor: colorToRgba(getFeatureColor("buildings", layer.__tags, layer), 1),
-      fillOpacity: Math.min(0.95, opacity * 1.15),
-      opacity: Math.min(1, opacity + 0.2),
-      weight: 1,
+      weight: 3,
+      opacity: 1,
     });
     return;
   }
@@ -1227,23 +1094,6 @@ function wirePanel() {
   btnPanel?.addEventListener("click", () => {
     panelEl?.classList.toggle("panel--closed");
   });
-  btnClosePanel?.addEventListener("click", closePanel);
-
-  chkBuildings?.addEventListener("change", () => {
-    if (!useProxyMode) setLayerVisible(layerBuildings, chkBuildings.checked);
-  });
-  chkRoads?.addEventListener("change", () => {
-    if (!useProxyMode) setLayerVisible(layerRoads, chkRoads.checked);
-  });
-  chkPaths?.addEventListener("change", () => {
-    if (!useProxyMode) setLayerVisible(layerPaths, chkPaths.checked);
-  });
-  chkGreen?.addEventListener("change", () => {
-    if (!useProxyMode) setLayerVisible(layerGreen, chkGreen.checked);
-  });
-
-  rngRoadWidth?.addEventListener("input", applyStyles);
-  rngOpacity?.addEventListener("input", applyStyles);
   btnResetLayout?.addEventListener("click", () => {
     resetLayout();
     // If we moved proxies but we're currently in pan mode, temporarily show proxies
@@ -1288,18 +1138,6 @@ function wirePanel() {
     if (downloadMenu.contains(t) || btnDownloadMenu.contains(t)) return;
     downloadMenu.classList.add("downloadMenu--closed");
   });
-
-  setPaletteSwatch(palNoir, THEMES.noir);
-  setPaletteSwatch(palMidnight, THEMES.midnight_blue);
-  setPaletteSwatch(palCoral, THEMES.coral);
-  setPaletteSwatch(palSage, THEMES.sage);
-  setPaletteSwatch(palHeatwave, THEMES.heatwave);
-
-  palNoir?.addEventListener("click", () => applyTheme("noir"));
-  palMidnight?.addEventListener("click", () => applyTheme("midnight_blue"));
-  palCoral?.addEventListener("click", () => applyTheme("coral"));
-  palSage?.addEventListener("click", () => applyTheme("sage"));
-  palHeatwave?.addEventListener("click", () => applyTheme("heatwave"));
 
   // Start closed (icon-only UI)
   closePanel();
@@ -1397,17 +1235,11 @@ async function loadRegionData() {
   // Only fetch within the Haifa+Krayot region (bounded)
   const bbox = toBBoxString(regionBounds);
 
-  // Phase 1 (fast): roads/paths/green first so something appears quickly.
+  // Load only ROADS (solid lines).
   const qFast = `
 [out:json][timeout:20];
 (
   way["highway"]["highway"~"motorway|trunk|primary|secondary|tertiary|residential|unclassified|service"](${bbox});
-  way["highway"]["highway"~"footway|path|cycleway|steps|track"](${bbox});
-  way["leisure"="park"](${bbox});
-  relation["leisure"="park"](${bbox});
-  way["landuse"="grass"](${bbox});
-  way["landuse"="forest"](${bbox});
-  way["natural"="wood"](${bbox});
 );
 out geom qt;
 `.trim();
@@ -1416,56 +1248,16 @@ out geom qt;
   const elsFast = fast?.elements ?? [];
 
   const roads = elsFast.filter((e) => e.type === "way" && e.tags?.highway && /motorway|trunk|primary|secondary|tertiary|residential|unclassified|service/.test(e.tags.highway));
-  const paths = elsFast.filter((e) => e.type === "way" && e.tags?.highway && /footway|path|cycleway|steps|track/.test(e.tags.highway));
-  const green = elsFast.filter((e) => {
-    const t = e.tags ?? {};
-    return t.leisure === "park" || t.landuse === "grass" || t.landuse === "forest" || t.natural === "wood";
-  });
 
-  layerBuildings.clearLayers();
   layerRoads.clearLayers();
-  layerPaths.clearLayers();
-  layerGreen.clearLayers();
 
   // Add "interactive-friendly" layers in batches so UI stays responsive
   addOverpassGeometriesToLayerBatched(roads, layerRoads, "polyline", { batchSize: 900, type: "roads" });
-  addOverpassGeometriesToLayerBatched(paths, layerPaths, "polyline", { batchSize: 900, type: "paths" });
-  addOverpassGeometriesToLayerBatched(green, layerGreen, "auto", { batchSize: 650, type: "green" });
 
   // Base styles (no labels)
   // Styles are applied as layers are added; this applies to any pre-existing ones.
   applyStyles();
   setLoading(false);
-
-  // Phase 2 (slow): buildings in background, batched to avoid freezing.
-  const qBld = `
-[out:json][timeout:40];
-(
-  way["building"](${bbox});
-  relation["building"](${bbox});
-);
-out geom qt;
-`.trim();
-
-  const bld = await overpassQuery(qBld).catch(() => null);
-  const elsBld = bld?.elements ?? [];
-  const buildings = elsBld.filter((e) => (e.type === "way" || e.type === "relation") && e.tags?.building);
-
-  // Add buildings gradually
-  addOverpassGeometriesToLayerBatched(buildings, layerBuildings, "auto", {
-    batchSize: 450,
-    type: "buildings",
-    onProgress: (done, total) => {
-      if (done === total) {
-        layerBuildings.eachLayer((l) => l.setStyle?.({ weight: 1 }));
-        applyStyles();
-        if (useProxyMode) {
-          rebuildProxies();
-          rebuildIndex();
-        }
-      }
-    },
-  });
 }
 
 function wireMouseDrag() {
@@ -1525,7 +1317,7 @@ map.on("zoomend", () => {
 });
 
 wirePanel();
-applyTheme("midnight_blue");
+applyTheme("heatwave");
 loadRegionData();
 wireMouseDrag();
 setToolMode("pan");

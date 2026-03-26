@@ -41,14 +41,6 @@
         </div>
 
         <aside class="panel panel--closed" id="panel" aria-label="פאנל שליטה">
-          <div class="panel__row">
-            <button class="panel__close" id="btnClosePanel" type="button" aria-label="סגירה" title="סגירה">
-              <svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </button>
-          </div>
-
           <div class="panel__section">
             <div class="panel__actions" aria-label="פעולות">
               <button class="actionBtn" id="btnResetLayout" type="button" aria-label="איפוס" title="איפוס">
@@ -80,80 +72,7 @@
             </div>
           </div>
 
-          <div class="panel__section">
-            <div class="panel__toggles">
-              <label class="toggle" title="מבנים">
-                <input id="chkBuildings" type="checkbox" checked />
-                <span class="toggle__pill" aria-hidden="true"></span>
-                <span class="toggle__icon" aria-hidden="true">
-                  <svg class="ico" viewBox="0 0 24 24">
-                    <path d="M6 6h12v12H6V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                    <path d="M9 9h2v2H9V9zm4 0h2v2h-2V9zM9 13h2v2H9v-2zm4 0h2v2h-2v-2z" fill="currentColor"/>
-                  </svg>
-                </span>
-              </label>
-
-              <label class="toggle" title="כבישים">
-                <input id="chkRoads" type="checkbox" checked />
-                <span class="toggle__pill" aria-hidden="true"></span>
-                <span class="toggle__icon" aria-hidden="true">
-                  <svg class="ico" viewBox="0 0 24 24">
-                    <path d="M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  </svg>
-                </span>
-              </label>
-
-              <label class="toggle" title="שבילים">
-                <input id="chkPaths" type="checkbox" checked />
-                <span class="toggle__pill" aria-hidden="true"></span>
-                <span class="toggle__icon" aria-hidden="true">
-                  <svg class="ico" viewBox="0 0 24 24">
-                    <path d="M4 12h3m2 0h3m2 0h3m2 0h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  </svg>
-                </span>
-              </label>
-
-              <label class="toggle" title="ירוק">
-                <input id="chkGreen" type="checkbox" checked />
-                <span class="toggle__pill" aria-hidden="true"></span>
-                <span class="toggle__icon" aria-hidden="true">
-                  <svg class="ico" viewBox="0 0 24 24">
-                    <path d="M7 7h10v10H7V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                  </svg>
-                </span>
-              </label>
-            </div>
-          </div>
-
-          <div class="panel__section">
-            <div class="palette" aria-label="פלטות צבע">
-              <button class="swatch" id="palNoir" type="button" aria-label="Noir" title="Noir"></button>
-              <button class="swatch" id="palMidnight" type="button" aria-label="Midnight Blue" title="Midnight Blue"></button>
-              <button class="swatch" id="palCoral" type="button" aria-label="Coral" title="Coral"></button>
-              <button class="swatch" id="palSage" type="button" aria-label="Sage" title="Sage"></button>
-              <button class="swatch" id="palHeatwave" type="button" aria-label="Heatwave" title="Heatwave"></button>
-            </div>
-          </div>
-
-          <div class="panel__section">
-            <div class="slider">
-              <div class="slider__label" aria-hidden="true">
-                <svg class="ico ico--xs" viewBox="0 0 24 24">
-                  <path d="M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-              </div>
-              <input id="rngRoadWidth" type="range" min="1" max="8" step="1" value="3" aria-label="עובי כבישים" />
-            </div>
-            <div class="slider">
-              <div class="slider__label" aria-hidden="true">
-                <svg class="ico ico--xs" viewBox="0 0 24 24">
-                  <path d="M12 3a9 9 0 1 0 0 18V3z" fill="currentColor"/>
-                  <path d="M12 3a9 9 0 1 1 0 18" fill="none" stroke="currentColor" stroke-width="2"/>
-                </svg>
-              </div>
-              <input id="rngOpacity" type="range" min="0.05" max="0.9" step="0.05" value="0.5" aria-label="שקיפות שכבות" />
-            </div>
-          </div>
+          <!-- All map layers are fixed to roads only; no layer toggles needed -->
         </aside>
       </main>
     </div>
